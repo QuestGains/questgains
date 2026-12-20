@@ -26,14 +26,14 @@
   <script src="vendor/firebase-10.14.1/firebase-auth-compat.js"></script>
   <script src="vendor/firebase-10.14.1/firebase-firestore-compat.js"></script>
   <script src="vendor/firebase-10.14.1/firebase-messaging-compat.js"></script>
-  <script src="escape.js?v=91"></script>
-  <script src="firebase-config.js?v=91"></script>
-  <script src="db.js?v=91"></script>
-  <script src="username.js?v=91"></script>
-  <script src="subscription.js?v=91"></script>
-  <script src="notifications.js?v=91"></script>
-  <script src="social.js?v=91"></script>
-  <script src="auth.js?v=91"></script>
+  <script src="escape.js?v=92"></script>
+  <script src="firebase-config.js?v=92"></script>
+  <script src="db.js?v=92"></script>
+  <script src="username.js?v=92"></script>
+  <script src="subscription.js?v=92"></script>
+  <script src="notifications.js?v=92"></script>
+  <script src="social.js?v=92"></script>
+  <script src="auth.js?v=92"></script>
 </head>
 <body class="text-white min-h-screen pb-24" style="background-color: var(--theme-bg);">
   <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-950/95 backdrop-blur-sm px-4">
@@ -94,10 +94,11 @@
         <div class="text-center mb-6">
           <div class="text-4xl mb-3">⚔️</div>
           <h2 class="text-3xl font-black text-green-400">Choose Your Class</h2>
-          <p class="mt-2 text-sm text-gray-300">Your class defines how your XP spikes. Choose once. Build the legend.</p>
+          <p class="mt-2 text-sm text-gray-300">Your class defines how your XP spikes. You can switch anytime in the Hero tab.</p>
         </div>
+        <button id="cancel-class-btn" type="button" onclick="cancelClassSwitch()" class="mb-4 hidden w-full rounded-2xl border border-gray-700 px-4 py-3 text-base font-semibold text-gray-300 transition hover:border-green-400 hover:text-white">Keep Current Class</button>
         <div id="class-grid" class="grid grid-cols-2 gap-4"></div>
-        <button id="confirm-class-btn" onclick="confirmHeroClass()" class="mt-6 w-full rounded-2xl bg-green-500 px-4 py-3 text-base font-semibold text-gray-950 transition hover:bg-green-400 disabled:opacity-50 disabled:cursor-not-allowed" disabled>Confirm Class</button>
+        <p class="mt-4 text-center text-xs text-gray-400">Tap a class to select it.</p>
       </div>
     </div>
   </div>
@@ -673,8 +674,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=91"></script>
-  <script src="app.js?v=91"></script>
+  <script src="data.js?v=92"></script>
+  <script src="app.js?v=92"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

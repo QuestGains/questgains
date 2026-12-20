@@ -176,7 +176,7 @@ const PAYLOADS = [
     assert.ok(!/14-day free trial/i.test(html), 'trial claim');
     assert.ok(!/After trial/i.test(html), 'after trial');
     assert.ok(!/free trial/i.test(terms), 'terms trial');
-    assert.ok(sw.includes("const CACHE_NAME = 'questgains-v31'"), 'sw version');
+    assert.ok(sw.includes("const CACHE_NAME = 'questgains-v32'"), 'sw version');
     assert.ok(sw.includes("'./qg.css'"), 'sw precache');
     assert.ok(fs.existsSync(path.join(ROOT, 'qg.css')), 'qg.css missing from served path');
     assert.ok(fs.existsSync(path.join(ROOT, 'firestore.rules')), 'rules file');
