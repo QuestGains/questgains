@@ -64,6 +64,10 @@ function setUserEmail(email, offline = false) {
   if (!ui.userEmail) return; // element removed from header
 }
 
+function setClassGate(ready) {
+  if (typeof window.setClassSelectionReady === 'function') window.setClassSelectionReady(ready);
+}
+
 function showApp() {
   ui.appShell.classList.remove('hidden');
   ui.overlay.classList.add('hidden');
@@ -72,6 +76,7 @@ function showApp() {
 function showLogin() {
   ui.overlay.classList.remove('hidden');
   ui.appShell.classList.add('hidden');
+  setClassGate(false); // class overlay must never show over the login screen
 }
 
 function enableOfflineMode(message) {
@@ -101,6 +106,7 @@ async function handleAuthenticatedUser(user) {
   // Show the app immediately so Android TWA reloads after Chrome discards a
   // background tab don't leave users staring at the login form while Firestore loads.
   showApp();
+  setClassGate(false); // keep class overlay hidden until cloud data is loaded/merged
   showStatus('');
 
   try {
@@ -114,6 +120,10 @@ async function handleAuthenticatedUser(user) {
     console.error('Failed loading cloud data:', error);
     showStatus('Signed in, but cloud data could not be loaded. Local data is still available.');
   }
+
+  // Cloud load/merge finished (or failed and fell back to local data): the class
+  // overlay may now be shown if this account still has no class.
+  setClassGate(true);
 
   if (typeof window.ensureUsername === 'function') {
     try {
@@ -156,6 +166,7 @@ async function handleSignedOut() {
 
   if (state.offlineMode) {
     showApp();
+    setClassGate(true);
     return;
   }
 
@@ -343,6 +354,7 @@ function bindEvents() {
     state.offlineMode = true;
     setUserEmail('Offline mode', true);
     showApp();
+    setClassGate(true); // offline mode uses local data only
   });
 }
 

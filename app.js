@@ -2988,6 +2988,7 @@ function renderHero() {
     classDisplay.innerHTML = classMeta
       ? `<div class="text-sm font-semibold text-green-400 mb-1">Class</div><div class="text-white font-bold">${classMeta.icon} ${classMeta.name}</div><div class="text-xs text-gray-400 mt-1">${classMeta.bonus}</div>`
       : '<div class="text-sm text-gray-400">Choose a class to activate a passive XP bonus.</div>';
+    classDisplay.innerHTML += `<button type="button" id="change-class-btn" onclick="openClassSwitcher()" class="mt-3 w-full rounded-2xl border border-gray-700 px-4 py-2 text-sm font-semibold text-gray-300 transition hover:border-green-400 hover:text-white">${classMeta ? 'Change Class' : 'Choose Class'}</button>`;
   }
   if (themeSelector) {
     themeSelector.innerHTML = `
@@ -4586,38 +4587,87 @@ window.importData = function importData(event) {
   reader.readAsText(file);
 };
 
+// Class overlay gating: the overlay may only appear once the user is inside the
+// app (signed in, or in offline mode) AND cloud data has finished loading/merging
+// (or failed and fallen back to local data). Until then it stays hidden, so it
+// never shows over the login screen or flashes for returning users on a fresh device.
+window.classSelectionGateOpen = false;
+window.classSwitchMode = false;
+
+function isClassOverlayAllowed() {
+  if (!window.classSelectionGateOpen) return false;
+  const login = document.getElementById('login-overlay');
+  if (login && !login.classList.contains('hidden')) return false;
+  const shell = document.getElementById('app-shell');
+  if (shell && shell.classList.contains('hidden')) return false;
+  return true;
+}
+
+window.setClassSelectionReady = function setClassSelectionReady(ready) {
+  window.classSelectionGateOpen = !!ready;
+  if (!ready) window.classSwitchMode = false;
+  renderClassSelection();
+};
+
 function renderClassSelection() {
   const overlay = document.getElementById('class-overlay');
   const grid = document.getElementById('class-grid');
-  const confirmBtn = document.getElementById('confirm-class-btn');
-  if (!overlay || !grid || !confirmBtn) return;
-  const selected = window.pendingHeroClass || character.heroClass || null;
+  if (!overlay || !grid) return;
+  const cancelBtn = document.getElementById('cancel-class-btn');
+  const switching = !!window.classSwitchMode && !!character.heroClass;
+  const current = character.heroClass || null;
   grid.innerHTML = heroClasses.map((heroClass) => `
-    <button type="button" class="class-card bg-gradient-to-br ${heroClass.color} ${selected === heroClass.id ? 'selected' : ''}" onclick="selectHeroClass('${heroClass.id}')">
+    <button type="button" class="class-card bg-gradient-to-br ${heroClass.color} ${current === heroClass.id ? 'selected' : ''}" onclick="selectHeroClass('${heroClass.id}')" aria-pressed="${current === heroClass.id}">
       <div class="text-4xl">${heroClass.icon}</div>
       <div class="text-xl font-bold mt-3">${heroClass.name}</div>
       <div class="text-sm text-white/90 mt-2">${heroClass.desc}</div>
       <div class="text-xs text-green-100 mt-3">${heroClass.bonus}</div>
+      ${current === heroClass.id ? '<div class="text-xs font-semibold text-white mt-2">✓ Current class</div>' : ''}
     </button>
   `).join('');
-  confirmBtn.disabled = !selected || !!character.heroClass;
-  overlay.classList.toggle('hidden', !!character.heroClass);
+  if (cancelBtn) cancelBtn.classList.toggle('hidden', !switching);
+  const shouldShow = isClassOverlayAllowed() && (!character.heroClass || switching);
+  overlay.classList.toggle('hidden', !shouldShow);
 }
 
+// One tap selects the class immediately (first pick or switch).
 window.selectHeroClass = function selectHeroClass(classId) {
-  if (character.heroClass) return;
-  window.pendingHeroClass = classId;
-  renderClassSelection();
-};
-
-window.confirmHeroClass = function confirmHeroClass() {
-  if (character.heroClass || !window.pendingHeroClass) return;
-  character.heroClass = window.pendingHeroClass;
+  if (!heroClasses.some((entry) => entry.id === classId)) return;
+  const previous = character.heroClass || null;
+  const wasSwitching = !!window.classSwitchMode && !!previous;
+  window.classSwitchMode = false;
+  if (previous === classId) {
+    // Tapped the already-active class: just close, no change, no toast.
+    renderClassSelection();
+    return;
+  }
+  character.heroClass = classId;
+  window.pendingHeroClass = null;
   saveData();
   renderClassSelection();
   renderHero();
-  showAchievement('⚔️', 'Class Chosen!', `${getClassMeta()?.icon || ''} ${getClassMeta()?.name || ''}`.trim());
+  const meta = getClassMeta();
+  const label = `${meta?.icon || ''} ${meta?.name || ''}`.trim();
+  if (previous && wasSwitching) {
+    showAchievement('⚔️', 'Class Switched!', label);
+  } else {
+    showAchievement('⚔️', 'Class Chosen!', label);
+  }
 };
+
+// Opens the class overlay from the Hero tab so players can change class anytime.
+window.openClassSwitcher = function openClassSwitcher() {
+  window.classSwitchMode = !!character.heroClass;
+  renderClassSelection();
+};
+
+window.cancelClassSwitch = function cancelClassSwitch() {
+  window.classSwitchMode = false;
+  renderClassSelection();
+};
+
+// Legacy no-op: the separate "Confirm Class" button was removed (one-tap selection).
+window.confirmHeroClass = function confirmHeroClass() {};
 
 // ============================================================
 // BARCODE SCANNER
